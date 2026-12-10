@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyek 1 Anume · Kelompok 1 · RK4 Pengosongan Tandon</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--ink:#102A33;--deep:#0B3B47;--teal:#0E7C86;--teal2:#5FB3B3;--mist:#EAF4F4;--orange:#E8833A;--muted:#4A6670;--line:#D3E4E4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.55}
+h1,h2,h3{font-family:Cambria,Georgia,serif;line-height:1.2}
+header{background:var(--deep);color:#fff;padding:56px 24px 48px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header .kicker{color:var(--teal2);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+header h1{font-size:clamp(30px,5vw,46px);margin:.3em 0 .3em}
+header p{max-width:680px;color:#CFE6E6;font-size:18px;margin:0}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:22px;overflow-x:auto;padding-top:12px;padding-bottom:12px}
+nav a{color:var(--teal);text-decoration:none;font-weight:600;white-space:nowrap;font-size:15px}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:28px;margin:0 0 8px;color:var(--deep)}
+.lead{color:var(--muted);max-width:760px;margin:0 0 22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:28px}
+.stat{background:var(--mist);border-radius:14px;padding:18px 20px}
+.stat b{display:block;font-family:Cambria,Georgia,serif;font-size:34px;color:var(--teal)}
+.stat.o b{color:var(--orange)}
+.stat span{color:var(--muted);font-size:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--mist);border-radius:14px;padding:20px}
+.chartbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;height:380px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+label output{float:right;color:var(--teal);font-family:Consolas,monospace}
+input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+.res{margin-top:16px;font-size:15px}
+.res div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:5px 0}
+.res b{color:var(--deep)}
+.eq{background:var(--deep);color:#fff;border-radius:14px;padding:18px;text-align:center;font-family:Cambria,Georgia,serif;font-style:italic;font-size:22px;margin:8px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+th{background:var(--mist);color:var(--deep)}
+pre{background:#0F2229;color:#E3F1F1;padding:18px;border-radius:12px;overflow:auto;max-height:520px;font-size:13px;line-height:1.45}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+button{background:var(--teal);color:#fff;border:0;border-radius:9px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal)}
+.note{font-size:13px;color:var(--muted)}
+footer{padding:30px 0 50px;color:var(--muted);font-size:14px}
+ol li,ul li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kicker">Analisis Numerik · Proyek 1 · Kelompok 1 · Ilmu Komputer ULM</div>
+  <h1>Berapa lama tandon kosong?</h1>
+  <p>Pengosongan botol berlubang dimodelkan dengan hukum Torricelli dan diselesaikan dengan Runge-Kutta orde 4 yang kami tulis sendiri. Semua grafik di halaman ini dihitung langsung di browser kamu.</p>
+  <div class="stats">
+    <div class="stat"><b>0,618</b><span>Cd hasil fit data (dosen: 0,62)</span></div>
+    <div class="stat"><b>4,08</b><span>orde konvergensi terukur RK4</span></div>
+    <div class="stat o"><b>228 s</b><span>botol 25 cm kosong</span></div>
+    <div class="stat o"><b>±83 mnt</b><span>tandon ±1000 L kosong (kran ½″)</span></div>
+  </div>
+</div></header>
+<nav><div class="wrap">
+  <a href="#model">Model</a><a href="#sim">Simulator</a><a href="#orde">Orde konvergensi</a><a href="#tandon">Kalkulator tandon</a><a href="#kode">Kode &amp; data</a><a href="#pustaka">Pustaka</a>
+</div></nav>
+
+<section id="model"><div class="wrap">
+  <h2>Model</h2>
+  <p class="lead">Laju berkurangnya volume air sama dengan debit yang keluar lubang (A·dh/dt = −Q), dan menurut Torricelli Q = Cd·a·√(2gh). Gabungan keduanya:</p>
+  <div class="eq">dh/dt = −k √h ,&nbsp;&nbsp; k = Cd · (a/A) · √(2g) ,&nbsp;&nbsp; eksak: h(t) = (√h₀ − kt/2)²</div>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">RK4 (satu langkah)</h3>
+      <pre style="max-height:none;margin:0">k1 = f(t, y)
+k2 = f(t + h/2, y + h*k1/2)
+k3 = f(t + h/2, y + h*k2/2)
+k4 = f(t + h,   y + h*k3)
+y  = y + h/6 * (k1 + 2*k2 + 2*k3 + k4)</pre>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Parameter</h3>
+      <table><tr><th>Besaran</th><th>Nilai</th></tr>
+      <tr><td>Diameter botol</td><td>10 cm</td></tr><tr><td>Diameter lubang</td><td>4 mm</td></tr>
+      <tr><td>Tinggi awal h₀</td><td>25 cm</td></tr><tr><td>g</td><td>981 cm/s²</td></tr><tr><td>a/A</td><td>0,0016</td></tr></table>
+    </div>
+  </div>
+</div></section>
+
+<section id="sim"><div class="wrap">
+  <h2>Simulator: data vs RK4</h2>
+  <p class="lead">Geser Cd dan ukuran langkah h. Coba Cd = 1 (kondisi ideal) dan lihat seberapa jauh modelnya meleset dari data eksperimen.</p>
+  <div class="grid2">
+    <div class="chartbox"><canvas id="cSim"></canvas></div>
+    <div class="card">
+      <label>Koefisien debit Cd <output id="oCd"></output></label><input id="cd" type="range" min="0.4" max="1" step="0.005" value="0.62">
+      <label>Ukuran langkah h (s) <output id="oH"></output></label><input id="h" type="range" min="0" max="5" step="1" value="2">
+      <label style="font-weight:400"><input id="clamp" type="checkbox" checked> batasi tinggi air ≥ 0</label>
+      <div class="res" id="simRes"></div>
+      <button class="ghost" style="margin-top:12px" onclick="setCd(0.6180)">Pakai Cd hasil fit</button>
+    </div>
+  </div>
+  <p class="note">Data: P1_eksperimen_botol.csv (data simulasi berderau dari dosen). RMSE dihitung untuk t ≤ 200 s; setelah itu botol sudah kosong dan nilai data dianggap derau.</p>
+</div></section>
+
+<section id="orde"><div class="wrap">
+  <h2>Orde konvergensi, dihitung live</h2>
+  <p class="lead">Galat maksimum RK4 terhadap solusi eksak untuk h = 20, 10, 5, 2, 1, 0,5 s (Cd = 0,62), digambar di skala log-log. Selama botol belum kosong kemiringannya ≈ 4. Kalau integrasinya melewati titik kosong (√h tidak mulus di h = 0), ordenya jatuh ke ≈ 2.</p>
+  <div class="grid2">
+    <div class="chartbox"><canvas id="cOrde"></canvas></div>
+    <div class="card"><div id="ordeTab"></div></div>
+  </div>
+</div></section>
+
+<section id="tandon"><div class="wrap">
+  <h2>Kalkulator tandon</h2>
+  <p class="lead">Model yang sama di-skala-kan ke tandon silinder. Gesekan pipa diabaikan, jadi hasilnya batas bawah (aslinya bisa sedikit lebih lama).</p>
+  <div class="grid2">
+    <div class="chartbox"><canvas id="cTan"></canvas></div>
+    <div class="card">
+      <label>Diameter tandon (cm)</label><input id="tD" type="number" value="100" min="10">
+      <label>Tinggi air awal (cm)</label><input id="tH" type="number" value="120" min="1">
+      <label>Diameter lubang kran (cm) <span class="note">(½″ ≈ 1,27 · ¾″ ≈ 1,9)</span></label><input id="tK" type="number" value="1.27" step="0.01" min="0.1">
+      <label>Cd</label><input id="tC" type="number" value="0.618" step="0.01" min="0.1" max="1">
+      <div class="res" id="tanRes"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="kode"><div class="wrap">
+  <h2>Kode &amp; data</h2>
+  <p class="lead">Skrip Python lengkap yang dipakai di laporan (numpy, pandas, scipy, matplotlib). Taruh CSV di folder <code>data/</code>, buat folder <code>fig/</code>, lalu jalankan <code>python rk4_botol.py</code>. Bisa juga dijalankan di Google Colab.</p>
+  <div class="btns">
+    <button onclick="dl('rk4_botol.py','py')">Unduh rk4_botol.py</button>
+    <button onclick="dl('P1_eksperimen_botol.csv','csv')">Unduh data CSV</button>
+    <button class="ghost" onclick="copyCode()">Salin kode</button>
+  </div>
+  <pre id="code">memuat rk4_botol.py…</pre>
+</div></section>
+
+<section id="pustaka"><div class="wrap">
+  <h2>Pustaka</h2>
+  <ol>
+    <li>Rother, M. A. (2024). Modelling tank drainage using a simple apparatus. <i>International Journal of Mathematical Education in Science and Technology</i>, 55(2), 295–307. <a href="https://doi.org/10.1080/0020739X.2023.2249472">doi:10.1080/0020739X.2023.2249472</a></li>
+    <li>Latifah, A. N., Nurhamidah, Mabruroh, F., Putri, J. K., Sairi, A. P., &amp; Nur, A. (2022). Perbandingan metode Euler dan metode Runge-Kutta orde 4 pada proses pengisian dan pengosongan kapasitor. <i>Jurnal Inovasi dan Pembelajaran Fisika</i>, 9(2), 185–196.</li>
+    <li>Chapra, S. C., &amp; Canale, R. P. (2015). <i>Numerical Methods for Engineers</i> (7th ed.). McGraw-Hill.</li>
+  </ol>
+</div></section>
+<footer><div class="wrap">Kelompok 1 · Analisis Numerik · Program Studi Ilmu Komputer FMIPA Universitas Lambung Mangkurat · 2026</div></footer>
+
+<script id="csv" type="text/plain">waktu_s,tinggi_air_cm
+0,25.0
+10,22.7
+20,20.8
+30,18.6
+40,16.9
+50,15.6
+60,13.5
+70,12.2
+80,10.6
+90,9.1
+100,7.8
+110,6.9
+120,5.6
+130,4.8
+140,3.6
+150,2.9
+160,2.3
+170,1.7
+180,0.9
+190,0.6
+200,0.3
+220,0.1
+230,0.1
+280,0.3
+350,0.1
+370,0.2</script>
+<script>
+const G=981, AR=0.0016, H0=25, HS=[20,10,5,2,1,0.5];
+const DATA=document.getElementById('csv').textContent.trim().split('\n').slice(1).map(l=>l.split(',').map(Number));
+const fmt=(x,d=3)=>Number(x).toFixed(d).replace('.',',');
+const kOf=(cd,ar=AR)=>cd*ar*Math.sqrt(2*G);
+const exact=(t,k,h0=H0)=>{const r=Math.sqrt(h0)-k*t/2;return r>0?r*r:0};
+function rk4(k,h0,T,h,clamp){const n=Math.round(T/h),t=[0],y=[h0],f=v=>-k*Math.sqrt(Math.max(v,0));
+  for(let i=0;i<n;i++){const yi=y[i],k1=f(yi),k2=f(yi+h/2*k1),k3=f(yi+h/2*k2),k4=f(yi+h*k3);let v=yi+h/6*(k1+2*k2+2*k3+k4);if(clamp&&v<0)v=0;y.push(v);t.push((i+1)*h)}return{t,y}}
+const interp=(x,xs,ys)=>{if(x<=xs[0])return ys[0];for(let i=1;i<xs.length;i++)if(x<=xs[i]){const a=(x-xs[i-1])/(xs[i]-xs[i-1]);return ys[i-1]+a*(ys[i]-ys[i-1])}return ys[ys.length-1]};
+Chart.defaults.font.family='Calibri, "Segoe UI", sans-serif';Chart.defaults.color='#4A6670';
+const opt=(xt,yt,extra={})=>({responsive:true,maintainAspectRatio:false,animation:false,parsing:false,
+  scales:{x:{type:'linear',title:{display:true,text:xt}},y:{title:{display:true,text:yt}}},plugins:{legend:{position:'bottom'}},...extra});
+
+// --- simulator
+const cSim=new Chart(document.getElementById('cSim'),{type:'scatter',data:{datasets:[
+  {label:'Data eksperimen',data:DATA.map(([x,y])=>({x,y})),backgroundColor:'#102A33',pointRadius:4},
+  {label:'RK4',data:[],showLine:true,borderColor:'#0E7C86',backgroundColor:'#0E7C86',pointRadius:2,borderWidth:2},
+  {label:'Eksak',data:[],showLine:true,borderColor:'#E8833A',borderDash:[6,4],pointRadius:0,borderWidth:1.5}]},options:opt('waktu (s)','tinggi air (cm)')});
+function updSim(){const cd=+cdEl.value,h=HS[+hEl.value],k=kOf(cd),cl=document.getElementById('clamp').checked;
+  document.getElementById('oCd').textContent=fmt(cd,3);document.getElementById('oH').textContent=String(h).replace('.',',');
+  const r=rk4(k,H0,380,h,cl);cSim.data.datasets[1].data=r.t.map((x,i)=>({x,y:r.y[i]}));cSim.data.datasets[1].label=`RK4 (h = ${String(h).replace('.',',')} s)`;
+  const tt=[...Array(381).keys()];cSim.data.datasets[2].data=tt.map(x=>({x,y:exact(x,k)}));cSim.update();
+  const m=DATA.filter(([t])=>t<=200);const rmse=Math.sqrt(m.reduce((s,[t,v])=>s+(interp(t,r.t,r.y)-v)**2,0)/m.length);
+  const gmax=Math.max(...r.t.filter(t=>t<=200).map((t,i)=>Math.abs(r.y[i]-exact(t,k))));
+  document.getElementById('simRes').innerHTML=`<div><span>waktu kosong (eksak)</span><b>${fmt(2*Math.sqrt(H0)/k,1)} s</b></div><div><span>RMSE vs data</span><b>${fmt(rmse,3)} cm</b></div><div><span>galat maks RK4 vs eksak</span><b>${gmax.toExponential(2).replace('.',',')} cm</b></div><div><span>tinggi minimum RK4</span><b>${fmt(Math.min(...r.y),4)} cm</b></div>`}
+const cdEl=document.getElementById('cd'),hEl=document.getElementById('h');
+[cdEl,hEl,document.getElementById('clamp')].forEach(e=>e.addEventListener('input',updSim));
+function setCd(v){cdEl.value=v;updSim()}
+updSim();
+
+// --- orde
+(function(){const k=kOf(0.62),rows=[],s1=[],s2=[];
+  for(const h of HS){const a=rk4(k,H0,200,h,false),b=rk4(k,H0,300,h,false);
+    const e1=Math.max(...a.t.map((t,i)=>Math.abs(a.y[i]-exact(t,k)))),e2=Math.max(...b.t.map((t,i)=>Math.abs(b.y[i]-exact(t,k))));rows.push([h,e1,e2]);s1.push({x:h,y:e1});s2.push({x:h,y:e2})}
+  const slope=p=>{const X=p.map(q=>Math.log(q.x)),Y=p.map(q=>Math.log(q.y)),n=X.length,mx=X.reduce((a,b)=>a+b)/n,my=Y.reduce((a,b)=>a+b)/n;return X.reduce((s,x,i)=>s+(x-mx)*(Y[i]-my),0)/X.reduce((s,x)=>s+(x-mx)**2,0)};
+  const m1=slope(s1),m2=slope(s2),ref=s1.map(p=>({x:p.x,y:s1[5].y*(p.x/0.5)**4}));
+  new Chart(document.getElementById('cOrde'),{type:'scatter',data:{datasets:[
+    {label:`t = 0–200 s (kemiringan ${fmt(m1,2)})`,data:s1,showLine:true,borderColor:'#0E7C86',backgroundColor:'#0E7C86'},
+    {label:`t = 0–300 s, lewat titik kosong (kemiringan ${fmt(m2,2)})`,data:s2,showLine:true,borderColor:'#E8833A',backgroundColor:'#E8833A',borderDash:[6,4]},
+    {label:'acuan O(h⁴)',data:ref,showLine:true,borderColor:'#102A33',borderDash:[2,3],pointRadius:0,borderWidth:1}]},
+    options:opt('ukuran langkah h (s)','galat maksimum (cm)',{scales:{x:{type:'logarithmic',title:{display:true,text:'ukuran langkah h (s)'}},y:{type:'logarithmic',title:{display:true,text:'galat maksimum (cm)'},ticks:{callback:v=>{const e=Math.log10(v);return Number.isInteger(Math.round(e*1e6)/1e6)?'10^'+Math.round(e):''}}}}})});
+  document.getElementById('ordeTab').innerHTML='<table><tr><th>h (s)</th><th>galat 0–200 s</th><th>galat 0–300 s</th></tr>'+rows.map(r=>`<tr><td>${String(r[0]).replace('.',',')}</td><td>${r[1].toExponential(2).replace('.',',')}</td><td>${r[2].toExponential(2).replace('.',',')}</td></tr>`).join('')+'</table>'})();
+
+// --- tandon
+const cTan=new Chart(document.getElementById('cTan'),{type:'scatter',data:{datasets:[{label:'volume air (liter)',data:[],showLine:true,borderColor:'#0E7C86',pointRadius:0,borderWidth:2}]},options:opt('waktu (menit)','volume (liter)')});
+function updTan(){const D=+tD.value,Hh=+tH.value,K=+tK.value,cd=+tC.value;if(!(D>0&&Hh>0&&K>0&&cd>0))return;
+  const ar=(K/D)**2,k=kOf(cd,ar),T=2*Math.sqrt(Hh)/k,step=Math.max(1,T/400),r=rk4(k,Hh,T*1.02,step,true),Aa=Math.PI*(D/2)**2;
+  cTan.data.datasets[0].data=r.t.map((t,i)=>({x:t/60,y:Aa*r.y[i]/1000}));cTan.update();
+  const half=(Math.sqrt(Hh)-Math.sqrt(Hh/2))*2/k;
+  document.getElementById('tanRes').innerHTML=`<div><span>volume awal</span><b>${fmt(Aa*Hh/1000,0)} L</b></div><div><span>waktu kosong</span><b>${fmt(T/60,1)} menit</b></div><div><span>separuh volume habis</span><b>${fmt(half/60,1)} menit</b></div><div><span>debit awal</span><b>${fmt(Aa*k*Math.sqrt(Hh)*60/1000,1)} L/menit</b></div>`}
+const tD=document.getElementById('tD'),tH=document.getElementById('tH'),tK=document.getElementById('tK'),tC=document.getElementById('tC');
+[tD,tH,tK,tC].forEach(e=>e.addEventListener('input',updTan));updTan();
+
+// --- unduh
+function dl(name,kind){const txt=kind==='py'?document.getElementById('code').textContent:document.getElementById('csv').textContent.trim()+'\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click()}
+fetch('rk4_botol.py').then(r=>r.ok?r.text():Promise.reject()).then(t=>document.getElementById('code').textContent=t).catch(()=>document.getElementById('code').textContent='Gagal memuat kode. Buka rk4_botol.py di repo GitHub.');
+function copyCode(){navigator.clipboard.writeText(document.getElementById('code').textContent).then(()=>alert('Kode tersalin'),()=>alert('Gagal menyalin, pakai tombol unduh saja'))}
+</script>
+</body>
+</html>
