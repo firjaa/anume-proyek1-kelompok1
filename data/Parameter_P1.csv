@@ -1,0 +1,6 @@
+parameter,nilai,satuan
+Diameter botol,10,cm
+Diameter lubang botol,4,mm
+Tinggi air awal botol h0,25,cm
+Percepatan gravitasi g,9.81,m/s2
+Koefisien debit lubang Cd (opsional),0.62,-
